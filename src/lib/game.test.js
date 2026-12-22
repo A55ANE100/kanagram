@@ -8,6 +8,7 @@ import {
   countByLength,
   dailyTiles,
   findWords,
+  nextHint,
   puzzleNumber,
   score,
 } from './game.js'
@@ -102,13 +103,13 @@ describe('playing', () => {
 describe('saved progress', () => {
   const store = (value) => ({ getItem: () => value, setItem() {} })
   const answers = ['ねこ', 'いぬ']
-  const empty = { found: [], done: false }
+  const empty = { found: [], hints: [], done: false }
 
   it('round-trips', () => {
     let saved
     const storage = { getItem: () => saved, setItem: (_, v) => (saved = v) }
-    saveProgress(4, { found: ['ねこ'], done: true }, storage)
-    expect(loadProgress(4, answers, storage)).toEqual({ found: ['ねこ'], done: true })
+    saveProgress(4, { found: ['ねこ'], hints: ['いぬ'], done: true }, storage)
+    expect(loadProgress(4, answers, storage)).toEqual({ found: ['ねこ'], hints: ['いぬ'], done: true })
     expect(loadProgress(5, answers, storage)).toEqual(empty)
   })
   it('ignores broken data and words that are not answers', () => {
@@ -116,6 +117,7 @@ describe('saved progress', () => {
     expect(loadProgress(4, answers, store('null'))).toEqual(empty)
     expect(loadProgress(4, answers, store('{"day":4,"found":["ねこ","ねこ","xx"]}'))).toEqual({
       found: ['ねこ'],
+      hints: [],
       done: false,
     })
   })
@@ -123,5 +125,18 @@ describe('saved progress', () => {
     const blocked = { getItem() { throw new Error() }, setItem() { throw new Error() } }
     expect(loadProgress(4, answers, blocked)).toEqual(empty)
     expect(() => saveProgress(4, empty, blocked)).not.toThrow()
+  })
+})
+
+describe('hints', () => {
+  const list = { あう: { easy: true }, しごと: { easy: true }, とう: { easy: false } }
+  const answers = ['しごと', 'あう', 'とう']
+  it('starts with the shortest basic word', () => {
+    expect(nextHint(answers, list, [], [])).toBe('あう')
+  })
+  it('skips words already found or hinted, then moves on to bonus words', () => {
+    expect(nextHint(answers, list, ['あう'], [])).toBe('しごと')
+    expect(nextHint(answers, list, ['あう'], ['しごと'])).toBe('とう')
+    expect(nextHint(answers, list, answers, [])).toBeUndefined()
   })
 })

@@ -26,6 +26,7 @@ Most tools for learning Japanese vocabulary are flashcards. Kanagram is a word g
 - 📖 **Learn as you play**, with meanings for more than 15,000 common words
 - 🌱 **Beginner friendly**: two kana is enough, and basic vocabulary is what counts
 - 💮 **Five stamps to earn**, from いいね (nice) to かんぺき (perfect), plus a gold one for finding every word
+- 💡 **Three hints a day**, each giving a word's meaning and length
 - 📅 **A calendar** that marks the days you played and your current streak
 - 📣 **Share your result** as a picture card, without giving away any answers
 - 🌗 **Light and dark mode**, on phones and computers

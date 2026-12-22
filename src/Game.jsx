@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Petals from './Petals.jsx'
 import ShareCard from './ShareCard.jsx'
 import Stamps from './Stamps.jsx'
-import { checkGuess, countByLength, dateOfPuzzle, findWords, score } from './lib/game.js'
+import { HINT_LIMIT, checkGuess, countByLength, dateOfPuzzle, findWords, nextHint, score } from './lib/game.js'
 import { loadProgress, saveProgress } from './lib/progress.js'
 import { shareText } from './lib/share.js'
 import { GOLD, stampsFor } from './lib/stamps.js'
@@ -46,7 +46,7 @@ function WordList({ title, list, words }) {
 
 export default function Game({ day, tiles, words, onPlayed }) {
   const answers = useMemo(() => findWords(tiles, words), [tiles.join(''), words])
-  const [{ found, done }, setProgress] = useState(() => loadProgress(day, answers))
+  const [{ found, hints, done }, setProgress] = useState(() => loadProgress(day, answers))
   const [order, setOrder] = useState(() => tiles.map((_, i) => i))
   const [picked, setPicked] = useState([]) // tile indexes, in the order tapped
   const [message, setMessage] = useState({ text: '' })
@@ -54,7 +54,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
   const [sharing, setSharing] = useState(false)
   const [celebration, setCelebration] = useState(null) // 'perfect' or 'complete', for a few seconds
 
-  useEffect(() => saveProgress(day, { found, done }), [day, found, done])
+  useEffect(() => saveProgress(day, { found, hints, done }), [day, found, hints, done])
 
   const { basic, bonus, goal } = score(found, answers, words)
   const complete = found.length === answers.length
@@ -84,7 +84,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
     }
     const next = [guess, ...found]
     const finished = next.length === answers.length
-    setProgress({ found: next, done: finished })
+    setProgress({ found: next, hints, done: finished })
     if (next.length === 1) countEvent('played')
     if (finished) countEvent('finished')
     setPicked([])
@@ -128,6 +128,8 @@ export default function Game({ day, tiles, words, onPlayed }) {
     return () => removeEventListener('keydown', onKey)
   })
 
+  const openHints = hints.filter((w) => !found.includes(w))
+  const hint = hints.length < HINT_LIMIT ? nextHint(answers, words, found, hints) : undefined
   const missed = answers.filter((w) => !found.includes(w))
   const shareButton = (
     <button className="primary" onClick={() => setSharing(true)}>Share result</button>
@@ -233,6 +235,25 @@ export default function Game({ day, tiles, words, onPlayed }) {
               <button onClick={() => setPicked([])} disabled={!guess}>Clear</button>
               <button className="primary" onClick={submit} disabled={!guess}>Check word</button>
             </div>
+            <ul className="hints" role="status">
+              {openHints.map((w) => (
+                <li key={w}>
+                  <strong>{words[w].entries[0].meaning}</strong> <span>{w.length} kana</span>
+                </li>
+              ))}
+            </ul>
+            {hint && (
+              <button
+                className="quiet hint"
+                onClick={(event) => {
+                  // After a click or tap, let go of the button so Enter checks the word.
+                  if (event.detail > 0) event.currentTarget.blur()
+                  setProgress({ found, hints: [...hints, hint], done })
+                }}
+              >
+                Get a hint ({HINT_LIMIT - hints.length} left)
+              </button>
+            )}
           </>
         )}
 
@@ -263,7 +284,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
                 className="primary"
                 onClick={() => {
                   setPicked([])
-                  setProgress({ found, done: true })
+                  setProgress({ found, hints, done: true })
                   countEvent('finished')
                   scrollTo({ top: 0 })
                 }}
