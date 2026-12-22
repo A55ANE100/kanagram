@@ -31,10 +31,11 @@ function Word({ reading, word, bonus }) {
   )
 }
 
-function WordList({ title, list, words }) {
+function WordList({ title, note, list, words }) {
   return (
     <section>
       <h2>{title}</h2>
+      {note && <p className="note">{note}</p>}
       <ul className="words">
         {list.map((w) => (
           <Word key={w} reading={w} word={words[w]} bonus={!words[w].easy} />
@@ -131,6 +132,8 @@ export default function Game({ day, tiles, words, onPlayed }) {
   const openHints = hints.filter((w) => !found.includes(w))
   const hint = hints.length < HINT_LIMIT ? nextHint(answers, words, found, hints) : undefined
   const missed = answers.filter((w) => !found.includes(w))
+  const missedBasic = missed.filter((w) => words[w].easy)
+  const missedBonus = missed.filter((w) => !words[w].easy)
   const shareButton = (
     <button className="primary" onClick={() => setSharing(true)}>Share result</button>
   )
@@ -254,11 +257,42 @@ export default function Game({ day, tiles, words, onPlayed }) {
                 Get a hint ({HINT_LIMIT - hints.length} left)
               </button>
             )}
+            <div className="finish">
+              {confirming ? (
+                <>
+                  <p>This ends today’s puzzle and shows every word you missed.</p>
+                  <button onClick={() => setConfirming(false)}>Keep playing</button>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setPicked([])
+                      setProgress({ found, hints, done: true })
+                      countEvent('finished')
+                      scrollTo({ top: 0 })
+                    }}
+                  >
+                    Show answers
+                  </button>
+                </>
+              ) : (
+                <button className="stop" onClick={() => setConfirming(true)}>
+                  Finish and see the answers
+                </button>
+              )}
+            </div>
           </>
         )}
 
-        {done && missed.length > 0 && (
-          <WordList title={`Words you missed (${missed.length})`} list={missed} words={words} />
+        {done && missedBasic.length > 0 && (
+          <WordList title={`Words you missed (${missedBasic.length})`} list={missedBasic} words={words} />
+        )}
+        {done && missedBonus.length > 0 && (
+          <WordList
+            title={`Bonus words (${missedBonus.length})`}
+            note={`Rarer words you didn’t find. They’re extra, so they don’t count towards the ${goal}.`}
+            list={missedBonus}
+            words={words}
+          />
         )}
       </div>
 
@@ -270,35 +304,9 @@ export default function Game({ day, tiles, words, onPlayed }) {
           </section>
         )}
         {found.length > 0 && (
-          <WordList title={`Found (${found.length})`} list={found} words={words} />
+          <WordList title={bonus > 0 ? `Found (${basic} + ${bonus} bonus)` : `Found (${found.length})`} list={found} words={words} />
         )}
       </div>
-
-      {!done && (
-        <div className="finish">
-          {confirming ? (
-            <>
-              <p>This ends today’s puzzle and shows every word you missed.</p>
-              <button onClick={() => setConfirming(false)}>Keep playing</button>
-              <button
-                className="primary"
-                onClick={() => {
-                  setPicked([])
-                  setProgress({ found, hints, done: true })
-                  countEvent('finished')
-                  scrollTo({ top: 0 })
-                }}
-              >
-                Show answers
-              </button>
-            </>
-          ) : (
-            <button className="quiet" onClick={() => setConfirming(true)}>
-              Finish and see the answers
-            </button>
-          )}
-        </div>
-      )}
     </>
   )
 }
