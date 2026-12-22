@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kanagram: a daily Japanese word puzzle</title>
-    <meta name="description" content="Seven hiragana tiles a day. Make as many Japanese words as you can and learn what they mean." />
+    <title>Kanagram: a daily Japanese word game with hiragana</title>
+    <meta name="description" content="A free daily Japanese word game. Get seven hiragana tiles, make as many words as you can and learn what each one means. No sign-up." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       // Light unless the player chose dark. Runs before first paint to avoid a flash.
@@ -13,9 +13,29 @@
       } catch {}
     </script>
     <link rel="canonical" href="https://playkanagram.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kanagram" />
+    <meta property="og:url" content="https://playkanagram.pages.dev/" />
+    <meta property="og:title" content="Kanagram: a daily Japanese word game" />
+    <meta property="og:description" content="Seven hiragana tiles a day. How many Japanese words can you make?" />
+    <meta property="og:image" content="https://playkanagram.pages.dev/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
+    <!-- Plain HTML, so search engines can read it without running the game. -->
+    <section class="about">
+      <h2>A Japanese word game for learners</h2>
+      <p>Kanagram is a free daily puzzle for anyone learning Japanese. You get seven hiragana tiles and make as many words as you can. Each word you find shows what it means in English, with the kanji if it has one, so you practise reading kana and pick up vocabulary as you play.</p>
+      <h3>Do I need to know kanji?</h3>
+      <p>No. If you can read hiragana, you can play. Two kana is enough for a word, and the stamps only count basic vocabulary.</p>
+      <h3>When is the next puzzle?</h3>
+      <p>A new hiragana puzzle arrives every day at midnight, your time. Everyone gets the same tiles.</p>
+      <h3>Is it free?</h3>
+      <p>Yes, with no account and no ads. The code is <a href="https://github.com/A55ANE100/kanagram">open source on GitHub</a>.</p>
+    </section>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

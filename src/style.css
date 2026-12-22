@@ -144,6 +144,12 @@ body::after { bottom: 0; left: 0; rotate: 180deg; }
 [data-theme='dark'] body::before, [data-theme='dark'] body::after { opacity: 0.4; }
 @media (max-width: 63.99rem) { body::after { display: none; } }
 
+/* Below the first screen, for new visitors and search engines. */
+.about { max-width: 32rem; margin: 2rem auto 0; padding: 2rem 1rem 3rem; border-top: 1px solid var(--line); color: var(--soft); }
+.about h2, .about h3 { color: var(--ink); }
+.about h3 { margin-top: 1.25rem; font-size: 1rem; }
+.about h2 + p { margin-top: 0.5rem; }
+
 /* Phones and narrow windows: one column, with the calendar behind its button. */
 .side, .empty { display: none; }
 
