@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { countUrl, shouldCount } from './stats.js'
 
 describe('player counts', () => {
-  const site = 'a55ane100.github.io'
+  const site = 'playkanagram.pages.dev'
   it('only counts on the official site', () => {
     expect(shouldCount({}, site)).toBe(true)
     expect(shouldCount({}, 'localhost')).toBe(false)
-    expect(shouldCount({}, 'someone-else.github.io')).toBe(false)
+    expect(shouldCount({}, 'preview.playkanagram.pages.dev')).toBe(false)
   })
   it('respects privacy settings and skips bots', () => {
     expect(shouldCount({ globalPrivacyControl: true }, site)).toBe(false)

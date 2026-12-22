@@ -1,4 +1,4 @@
-name: Test and deploy
+name: Tests
 
 on:
   push:
@@ -28,7 +28,8 @@ jobs:
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          # Cloudflare Pages hosts the game. The old address only forwards to it.
+          path: redirect
 
   deploy:
     if: github.ref == 'refs/heads/main'

@@ -6,11 +6,11 @@
 
 **Seven hiragana tiles a day. How many Japanese words can you make?**
 
-[![Test and deploy](https://github.com/A55ANE100/kanagram/actions/workflows/deploy.yml/badge.svg)](https://github.com/A55ANE100/kanagram/actions/workflows/deploy.yml)
+[![Tests](https://github.com/A55ANE100/kanagram/actions/workflows/deploy.yml/badge.svg)](https://github.com/A55ANE100/kanagram/actions/workflows/deploy.yml)
 [![Code licence: MIT](https://img.shields.io/badge/code-MIT-1d6b4c)](LICENSE)
 [![Word data: CC BY-SA 4.0](https://img.shields.io/badge/word_data-CC_BY--SA_4.0-1d6b4c)](#credits-and-licences)
 
-### [▶ Play today's puzzle](https://a55ane100.github.io/kanagram/)
+### [▶ Play today's puzzle](https://playkanagram.pages.dev/)
 
 Free, in your browser, with no sign-up.
 
@@ -75,14 +75,14 @@ flowchart TD
   B -->|build_puzzles.js| C[puzzles.json]
   B --> D[React app]
   C --> D
-  D -->|GitHub Actions| E[GitHub Pages]
+  D -->|tests pass| E[Cloudflare Pages]
 ```
 
 - **Words:** [`build_words.py`](scripts/build_words.py) keeps the words JMdict marks as common, written in hiragana and 2 to 7 kana long. It leaves out rude, archaic and obsolete senses.
 - **Puzzles:** [`build_puzzles.js`](scripts/build_puzzles.js) picks 365 sets of tiles, each with at least 10 basic words. The date decides which one you get.
 - **Rules:** [`src/lib`](src/lib) holds the game logic, separate from the screen and covered by tests.
 - **Player counts:** the site counts visits, and how many puzzles are started, finished and shared, using [GoatCounter](https://www.goatcounter.com/). It uses no cookies and never sends your words or progress. Browsers that ask not to be tracked aren't counted, and neither are copies of this project. See [`stats.js`](src/lib/stats.js).
-- **Deployment:** every push to `main` is tested, and goes live only if the tests pass.
+- **Deployment:** changes reach `main` only after the tests pass, and Cloudflare Pages then puts them live. The old GitHub Pages address sends people to the new one.
 
 <details>
 <summary><strong>Updating the word data</strong></summary>
