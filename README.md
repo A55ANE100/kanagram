@@ -1,31 +1,91 @@
+<div align="center">
+
+<img src="public/logo.svg" width="120" alt="Kanagram logo: two tiles reading 仮名 and 瓦">
+
 # Kanagram
 
-**[Play it here](https://a55ane100.github.io/kanagram/)**
+**Seven hiragana tiles a day. How many Japanese words can you make?**
 
-A daily Japanese word puzzle: seven hiragana tiles, and as many real words as you can make from them.
+[![Test and deploy](https://github.com/A55ANE100/kanagram/actions/workflows/deploy.yml/badge.svg)](https://github.com/A55ANE100/kanagram/actions/workflows/deploy.yml)
+[![Code licence: MIT](https://img.shields.io/badge/code-MIT-1d6b4c)](LICENSE)
+[![Word data: CC BY-SA 4.0](https://img.shields.io/badge/word_data-CC_BY--SA_4.0-1d6b4c)](#credits-and-licences)
 
-Everyone gets the same tiles each day. Basic vocabulary earns the day's five stamps, and any other valid word is a bonus. Each word you find shows its meaning. On a keyboard, press 1 to 7 to pick tiles, Backspace to undo and Enter to check.
+### [▶ Play today's puzzle](https://a55ane100.github.io/kanagram/)
 
-## How it works
+Free, in your browser, with no sign-up.
 
-The site is fully static. Progress is saved in the player's own browser and never sent anywhere.
+<img src="docs/demo.gif" width="300" alt="Tapping tiles to spell あう, しごと and よく, which earns the first stamp">
 
-- `scripts/`: turns JMdict into the word list and the puzzle calendar
-- `src/lib/`: game rules, saved progress and sharing, with tests
-- `src/App.jsx`, `src/Game.jsx`: the screen
+</div>
 
-## Run it
+## Why Kanagram?
+
+Most tools for learning Japanese vocabulary are flashcards. Kanagram is a word game instead: you dig words out of your own memory, and each one you find shows you what it means.
+
+- 🧩 **A new puzzle every day**, the same for everyone
+- 📖 **Learn as you play**, with meanings for more than 15,000 common words
+- 🌱 **Beginner friendly**: two kana is enough, and basic vocabulary is what counts
+- 💮 **Five stamps to earn**, from いいね (nice) to かんぺき (perfect)
+- 📣 **Share your result** without giving away any answers
+- 🌗 **Light and dark mode**, on phones and computers
+- 🔒 **Private**: progress stays in your browser, with no account or tracking
+
+<div align="center">
+<img src="docs/light.png" width="300" alt="Kanagram in light mode">
+<img src="docs/dark.png" width="300" alt="Kanagram in dark mode">
+</div>
+
+## How to play
+
+1. Tap tiles to spell a word. You don't need to use them all.
+2. Press **Check word** to see what it means.
+3. Use the same tiles again to find more words and earn stamps.
+
+Small and voiced kana are their own tiles, so っ is not つ and が is not か. Verbs count in their dictionary form, like たべる.
+
+On a keyboard, press <kbd>1</kbd> to <kbd>7</kbd> to pick tiles, <kbd>Backspace</kbd> to undo and <kbd>Enter</kbd> to check.
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org/) 22.12 or later.
 
 ```bash
+git clone https://github.com/A55ANE100/kanagram.git
+cd kanagram
 npm install
 npm run dev
 ```
 
-`npm test` runs the tests and `npm run build` builds the static site into `dist/`.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the game locally |
+| `npm test` | Runs the tests |
+| `npm run build` | Builds the static site into `dist/` |
+| `npm run words` | Rebuilds the word list from JMdict |
+| `npm run puzzles` | Rebuilds the puzzle calendar |
 
-## Rebuild the word data
+## How it works
 
-The generated files in `src/data/` are included, so you only need this to update them. It needs Python 3.
+There is no server. Everything is worked out ahead of time and served as static files.
+
+```mermaid
+flowchart LR
+  A[JMdict dictionary] -->|build_words.py| B[words.json]
+  B -->|build_puzzles.js| C[puzzles.json]
+  B --> D[React app]
+  C --> D
+  D -->|GitHub Actions| E[GitHub Pages]
+```
+
+- **Words:** [`build_words.py`](scripts/build_words.py) keeps the words JMdict marks as common, written in hiragana and 2 to 7 kana long. It leaves out rude, archaic and obsolete senses.
+- **Puzzles:** [`build_puzzles.js`](scripts/build_puzzles.js) picks 365 sets of tiles, each with at least 10 basic words. The date decides which one you get.
+- **Rules:** [`src/lib`](src/lib) holds the game logic, separate from the screen and covered by tests.
+- **Deployment:** every push to `main` is tested, and goes live only if the tests pass.
+
+<details>
+<summary><strong>Updating the word data</strong></summary>
+
+The generated files are included, so you only need this to refresh them. It also needs Python 3.
 
 ```bash
 mkdir -p data/raw
@@ -34,17 +94,24 @@ npm run words
 npm run puzzles
 ```
 
-- `src/data/words.json`: words JMdict marks as common, written in hiragana, 2 to 7 kana long. Rude, archaic and obsolete senses are left out. `easy` marks basic vocabulary.
-- `src/data/puzzles.json`: 365 tile sets, each with at least 10 easy words. Rebuilding after a word list update changes the calendar.
+Rebuilding the puzzles after a word list update changes the calendar, including today's puzzle.
 
-## Logo
+</details>
 
-The two tiles read 仮名 (kana) and 瓦, the old kanji for "gram", which also means "tile". The characters are outlines from [Klee One](https://github.com/fontworks-fonts/Klee), an open-licence font.
+## What's next
 
-## Credits
+- [ ] Katakana words
+- [ ] Practice mode without the daily limit
+- [ ] Difficulty levels
 
-Word data comes from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), the property of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used in conformance with the Group's [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0). `src/data/words.json` is adapted from it and is shared under the same licence.
+## Contributing
 
-## Licence
+Ideas, bug reports and pull requests are welcome. If a word is missing or has an odd meaning, [open an issue](https://github.com/A55ANE100/kanagram/issues) with the word and what you expected. For code changes, please run `npm test` first.
 
-The code is under the [MIT licence](LICENSE). The word data keeps the licence described above.
+If Kanagram helps you learn a word or two, a ⭐ helps other learners find it.
+
+## Credits and licences
+
+- **Word data** comes from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), the property of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used in conformance with the Group's [licence](https://www.edrdg.org/edrdg/licence.html). `src/data/words.json` is adapted from it and shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Logo:** 仮名 means kana, and 瓦 is an old way to write "gram" that also means "tile". The characters are drawn from [Klee One](https://github.com/fontworks-fonts/Klee), an open-licence font.
+- **Code** is under the [MIT licence](LICENSE).
