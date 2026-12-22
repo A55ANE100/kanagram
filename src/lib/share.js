@@ -1,10 +1,11 @@
 import { stampsFor } from './stamps.js'
 
-export function shareText(number, { basic, bonus, goal }, url) {
+export function shareText(number, { basic, bonus, goal, complete }, url) {
   return [
     `Kanagram #${number}`,
     // 💮 is the "well done" stamp Japanese teachers use.
-    stampsFor(basic, goal).map((s) => (s.earned ? '💮' : '⬜')).join(''),
+    stampsFor(basic, goal).map((s) => (s.earned ? '💮' : '⬜')).join('') +
+      (complete ? '🏆' : ''),
     `${basic}/${goal} words${bonus ? ` + ${bonus} bonus` : ''}`,
     url,
   ].join('\n')

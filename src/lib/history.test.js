@@ -13,6 +13,12 @@ describe('history', () => {
     recordDay(1, 3, {}, storage)
     expect(loadHistory(storage)).toEqual({ 0: 1, 1: 3 })
   })
+  it('keeps a gold day', () => {
+    const storage = memory()
+    recordDay(0, 6, {}, storage)
+    recordDay(0, 5, {}, storage)
+    expect(loadHistory(storage)).toEqual({ 0: 6 })
+  })
   it('never lowers a day’s stamps', () => {
     const storage = memory('{"0":4}')
     expect(recordDay(0, 2, {}, storage)).toEqual({ 0: 4 })

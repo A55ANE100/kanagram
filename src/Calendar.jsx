@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Modal from './Modal.jsx'
+import { GOLD } from './lib/stamps.js'
 import { firstMonth, monthCells, streak } from './lib/history.js'
 
 const addMonths = (date, n) => new Date(date.getFullYear(), date.getMonth() + n, 1)
@@ -16,7 +17,8 @@ function describe(cell, today, stamps) {
   const date = cell.date.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })
   const parts = [date]
   if (cell.day === today) parts.push('today')
-  if (stamps !== undefined) parts.push(`played, ${stamps} of 5 stamps`)
+  if (stamps === GOLD) parts.push('played, found every word')
+  else if (stamps !== undefined) parts.push(`played, ${stamps} of 5 stamps`)
   return parts.join(', ')
 }
 
@@ -59,7 +61,8 @@ export default function Calendar({ history, today, now, onClose }) {
         {monthCells(month.getFullYear(), month.getMonth()).map((cell, i) => {
           if (!cell) return <li key={i} aria-hidden="true" />
           const stamps = history[cell.day]
-          const state = stamps === undefined ? '' : stamps === 5 ? 'played perfect' : 'played'
+          const best = stamps === GOLD ? 'gold' : stamps === 5 ? 'perfect' : ''
+          const state = stamps === undefined ? '' : `played ${best}`
           return (
             <li key={i}>
               <span
@@ -75,7 +78,8 @@ export default function Calendar({ history, today, now, onClose }) {
       </ol>
       <p className="key">
         <span className="played" aria-hidden="true" /> Played
-        <span className="played perfect" aria-hidden="true" /> All five stamps
+        <span className="played perfect" aria-hidden="true" /> 5 stamps
+        <span className="played gold" aria-hidden="true" /> Every word
       </p>
       <p className="note">Find at least one word to mark the day. Saved only in this browser.</p>
     </Modal>
