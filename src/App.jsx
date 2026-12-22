@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import Calendar, { days } from './Calendar.jsx'
+import Calendar, { CalendarView, days } from './Calendar.jsx'
 import Game from './Game.jsx'
 import HowToPlay from './HowToPlay.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
@@ -66,6 +66,10 @@ export default function App() {
         <Calendar history={history} today={day} now={today} onClose={() => setCalendarOpen(false)} />
       )}
       <main>
+        <aside className="side" aria-labelledby="side-calendar">
+          <h2 id="side-calendar">Your calendar</h2>
+          <CalendarView key={day} history={history} today={day} now={today} />
+        </aside>
         {words ? (
           <Game key={day} day={day} tiles={dailyTiles(puzzles, today)} words={words} onPlayed={onPlayed} />
         ) : (
