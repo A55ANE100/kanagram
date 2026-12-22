@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playkanagram.pages.dev/sitemap.xml
