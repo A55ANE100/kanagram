@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import Petals from './Petals.jsx'
+import ShareCard from './ShareCard.jsx'
 import Stamps from './Stamps.jsx'
-import { checkGuess, countByLength, findWords, score } from './lib/game.js'
+import { checkGuess, countByLength, dateOfPuzzle, findWords, score } from './lib/game.js'
 import { loadProgress, saveProgress } from './lib/progress.js'
-import { share, shareText } from './lib/share.js'
+import { shareText } from './lib/share.js'
 import { GOLD, stampsFor } from './lib/stamps.js'
 import { countEvent } from './lib/stats.js'
 
@@ -50,7 +51,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
   const [picked, setPicked] = useState([]) // tile indexes, in the order tapped
   const [message, setMessage] = useState({ text: '' })
   const [confirming, setConfirming] = useState(false)
-  const [shareNote, setShareNote] = useState('')
+  const [sharing, setSharing] = useState(false)
   const [celebration, setCelebration] = useState(null) // 'perfect' or 'complete', for a few seconds
 
   useEffect(() => saveProgress(day, { found, done }), [day, found, done])
@@ -87,7 +88,6 @@ export default function Game({ day, tiles, words, onPlayed }) {
     if (next.length === 1) countEvent('played')
     if (finished) countEvent('finished')
     setPicked([])
-    setShareNote('')
     setMessage({ text: `${guess}: ${words[guess].entries[0].meaning}`, good: true })
 
     const lastBasic = words[guess].easy && basic + 1 === goal
@@ -105,16 +105,6 @@ export default function Game({ day, tiles, words, onPlayed }) {
       ;[next[i], next[j]] = [next[j], next[i]]
     }
     setOrder(next)
-  }
-
-  async function onShare() {
-    const url = location.origin + location.pathname
-    const text = shareText(day + 1, { basic, bonus, goal, complete }, url)
-    const result = await share(text)
-    if (result === 'shared' || result === 'copied') countEvent('shared')
-    setShareNote(
-      { copied: 'Copied. Paste it anywhere.', failed: 'Your browser blocked copying.' }[result] ?? '',
-    )
   }
 
   // Keyboard: 1-7 pick a tile, Backspace undoes, Enter checks.
@@ -140,15 +130,29 @@ export default function Game({ day, tiles, words, onPlayed }) {
 
   const missed = answers.filter((w) => !found.includes(w))
   const shareButton = (
-    <>
-      <button className="primary" onClick={onShare}>Share result</button>
-      <p role="status">{shareNote}</p>
-    </>
+    <button className="primary" onClick={() => setSharing(true)}>Share result</button>
   )
+  const result = { basic, bonus, goal, complete }
+  const site = location.host + location.pathname.replace(/\/$/, '')
 
   return (
     <>
       {celebration && <Petals key={celebration} count={celebration === 'complete' ? 90 : 40} />}
+      {sharing && (
+        <ShareCard
+          result={{
+            ...result,
+            number: day + 1,
+            date: dateOfPuzzle(day).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }),
+            tiles,
+            address: site,
+          }}
+          text={shareText(day + 1, result, location.origin + location.pathname)}
+          alt={`Kanagram puzzle ${day + 1}: ${basic} of ${goal} words${bonus ? ` and ${bonus} bonus` : ''}`}
+          onShared={() => countEvent('shared')}
+          onClose={() => setSharing(false)}
+        />
+      )}
       <div className="board">
         <Stamps basic={basic} goal={goal} done={done} celebrating={celebration !== null} />
         <ul className="lengths" aria-label="Words found, by length">

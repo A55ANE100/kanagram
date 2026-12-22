@@ -59,7 +59,7 @@ uses = "".join(
     for x, y, s, r, k in flowers
 )
 svg = (
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>'
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>'
     + flower("a", "#fbd3de") + flower("b", "#f6b6c8")
     + '<path id="c" d="M0 8C-9 4-8-9 0-13C8-9 9 4 0 8Z" fill="#ee95ae"/></defs>'
     + f'<path fill="#8b6b5e" d="{"".join(wood)}"/>{uses}</svg>\n'

@@ -66,6 +66,7 @@ a { color: inherit; }
 .lengths .complete, .lengths .complete strong { color: var(--green); }
 
 button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: inherit; cursor: pointer; touch-action: manipulation; }
+.button { display: grid; place-items: center; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); font-weight: 600; text-decoration: none; }
 button:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .primary { background: var(--green); border-color: var(--green); color: var(--on-green); }
@@ -98,7 +99,7 @@ main { --gap: clamp(0.25rem, 1.5vw, 0.5rem); }
 dialog { width: min(calc(100vw - 2rem), 26rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 0.75rem; background: var(--page); color: var(--ink); }
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .modal { --gap: 0.25rem; padding: 1.25rem; }
-.modal h2 { font-size: 1.375rem; margin-bottom: 0.25rem; }
+.modal h2 { outline: none; font-size: 1.375rem; margin-bottom: 0.25rem; }
 .modal h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
 .modal .tile { display: grid; place-items: center; background: var(--card); font-size: 1.5rem; }
 .modal .rack .tile:not(.chosen) { opacity: 0.35; }
@@ -109,6 +110,13 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .modal li span { font: 500 1.25rem/1.4 var(--kana); color: var(--ink); }
 .modal ul + p { margin-top: 1.25rem; }
 .modal .primary { width: 100%; margin-top: 1rem; }
+
+.card { display: grid; place-items: center; aspect-ratio: 1; margin-top: 0.75rem; overflow: hidden; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); text-align: center; }
+.card img { display: block; width: 100%; height: auto; }
+.share { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
+.share .primary { grid-column: 1 / -1; margin: 0; }
+.share + .note { min-height: 1.5rem; margin-top: 0.5rem; text-align: center; }
+.modal > .quiet { display: block; margin: 0 auto; }
 
 .stats { display: flex; flex-wrap: wrap; gap: 0 1.5rem; color: var(--soft); }
 .stats strong { font-size: 1.5rem; color: var(--ink); }

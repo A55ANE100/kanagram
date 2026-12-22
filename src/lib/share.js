@@ -11,17 +11,31 @@ export function shareText(number, { basic, bonus, goal, complete }, url) {
   ].join('\n')
 }
 
-/** Returns 'shared', 'copied', 'cancelled' or 'failed'. */
-export async function share(text) {
-  // Phones get the share sheet; computers get the clipboard.
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try {
-      await navigator.share({ text })
-      return 'shared'
-    } catch (error) {
-      if (error.name === 'AbortError') return 'cancelled'
-    }
+// The actions below return 'shared', 'copied', 'cancelled' or 'failed'.
+
+/** Phones get the share sheet; computers copy instead. */
+export const canSharePicture = (file) =>
+  matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files: [file] }))
+
+export async function sharePicture(file, text) {
+  try {
+    await navigator.share({ files: [file], text })
+    return 'shared'
+  } catch (error) {
+    return error.name === 'AbortError' ? 'cancelled' : 'failed'
   }
+}
+
+export async function copyPicture(file) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })])
+    return 'copied'
+  } catch {
+    return 'failed'
+  }
+}
+
+export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text)
     return 'copied'
