@@ -26,6 +26,12 @@ export function puzzleNumber(date = new Date()) {
   return Math.round((day - EPOCH) / 86_400_000)
 }
 
+/** The local date of a puzzle: the reverse of puzzleNumber. */
+export function dateOfPuzzle(day) {
+  const utc = new Date(EPOCH + day * 86_400_000)
+  return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate())
+}
+
 /** The tiles for a date, as an array of kana. Loops when the list runs out. */
 export function dailyTiles(puzzles, date = new Date()) {
   const n = puzzleNumber(date) % puzzles.length

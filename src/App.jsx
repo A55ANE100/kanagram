@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import Calendar, { days } from './Calendar.jsx'
 import Game from './Game.jsx'
 import HowToPlay from './HowToPlay.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import puzzles from './data/puzzles.json'
 import { dailyTiles, puzzleNumber } from './lib/game.js'
+import { loadHistory, recordDay, streak } from './lib/history.js'
 import { hasSeenHelp, markHelpSeen } from './lib/progress.js'
 
 export default function App() {
@@ -11,7 +13,14 @@ export default function App() {
   const [words, setWords] = useState(null)
   const [failed, setFailed] = useState(false)
   const [helpOpen, setHelpOpen] = useState(() => !hasSeenHelp())
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const [history, setHistory] = useState(() => loadHistory())
   const day = puzzleNumber(today)
+  const run = streak(history, day)
+  const onPlayed = useCallback(
+    (stamps) => setHistory((current) => recordDay(day, stamps, current)),
+    [day],
+  )
 
   // The word list is most of the download, so it loads after the page appears.
   useEffect(() => {
@@ -38,6 +47,12 @@ export default function App() {
           <strong>Puzzle {day + 1}</strong>
           <span>{today.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</span>
         </p>
+        <button className="calendar" onClick={() => setCalendarOpen(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4" />
+          </svg>
+          {run > 0 ? <span aria-label={`Calendar, ${days(run)} in a row`}>{days(run)}</span> : 'Calendar'}
+        </button>
       </header>
       {helpOpen && (
         <HowToPlay
@@ -47,9 +62,12 @@ export default function App() {
           }}
         />
       )}
+      {calendarOpen && (
+        <Calendar history={history} today={day} now={today} onClose={() => setCalendarOpen(false)} />
+      )}
       <main>
         {words ? (
-          <Game key={day} day={day} tiles={dailyTiles(puzzles, today)} words={words} />
+          <Game key={day} day={day} tiles={dailyTiles(puzzles, today)} words={words} onPlayed={onPlayed} />
         ) : (
           <p className="loading" role="status">
             {failed ? 'The word list didn’t load. Check your connection and refresh.' : 'Loading words…'}

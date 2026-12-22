@@ -1,5 +1,5 @@
 // Progress lives only in the player's own browser.
-const KEY = 'kanagram:progress'
+export const KEY = 'kanagram:progress'
 
 export function loadProgress(day, answers, storage = globalThis.localStorage) {
   try {

@@ -3,6 +3,7 @@ import Stamps from './Stamps.jsx'
 import { checkGuess, countByLength, findWords, score } from './lib/game.js'
 import { loadProgress, saveProgress } from './lib/progress.js'
 import { share, shareText } from './lib/share.js'
+import { stampsFor } from './lib/stamps.js'
 
 const SMALL = 'ぁぃぅぇぉっゃゅょゎ'
 
@@ -40,7 +41,7 @@ function WordList({ title, list, words }) {
   )
 }
 
-export default function Game({ day, tiles, words }) {
+export default function Game({ day, tiles, words, onPlayed }) {
   const answers = useMemo(() => findWords(tiles, words), [tiles.join(''), words])
   const [{ found, done }, setProgress] = useState(() => loadProgress(day, answers))
   const [order, setOrder] = useState(() => tiles.map((_, i) => i))
@@ -52,6 +53,12 @@ export default function Game({ day, tiles, words }) {
   useEffect(() => saveProgress(day, { found, done }), [day, found, done])
 
   const { basic, bonus, goal } = score(found, answers, words)
+  const stamps = stampsFor(basic, goal).filter((s) => s.earned).length
+  const played = found.length > 0
+  useEffect(() => {
+    if (played) onPlayed(stamps)
+  }, [played, stamps, onPlayed])
+
   const guess = picked.map((i) => tiles[i]).join('')
 
   const pick = (i) => !picked.includes(i) && setPicked([...picked, i])
