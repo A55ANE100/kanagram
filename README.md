@@ -107,9 +107,12 @@ Rebuilding the puzzles after a word list update changes the calendar, including 
 
 ## Make something of your own
 
-Feel free to use this code in your own projects. Turn it into a game for Korean or Spanish, build a different kind of word puzzle, or just borrow the parts you like. You don't need to ask.
+Feel free to use this code in your own projects. Turn it into a game for Korean or Spanish, build a different kind of word puzzle, or just borrow the parts you like. You don't need to ask, **just credit this repo**.
 
-- **The code** is under the MIT licence, so you can use, change and even sell what you make. Just keep the [licence notice](LICENSE).
+- **The code** is under the MIT licence, so you can use, change and even sell what you make. Keep the [licence notice](LICENSE), which links back here, and please add a line like this to your README:
+
+  > Based on [Kanagram](https://github.com/A55ANE100/kanagram) by A55ANE100
+
 - **The word list** comes from JMdict and has its own terms: credit the source, and share your version of the list under the same licence. See [Credits and licences](#credits-and-licences).
 
 If you make something with it, I'd love to see it. [Open an issue](https://github.com/A55ANE100/kanagram/issues) and show me!
