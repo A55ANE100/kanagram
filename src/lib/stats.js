@@ -3,7 +3,7 @@
 const ENDPOINT = 'https://a55ane100.goatcounter.com/count'
 
 // Only the official site counts, so local runs and forks never add to its numbers.
-const OFFICIAL_HOST = 'a55ane100.github.io'
+const OFFICIAL_HOST = 'playkanagram.pages.dev'
 
 /** Players whose browser asks not to be tracked are left out, and so are bots. */
 export function shouldCount(nav, host) {
@@ -27,7 +27,7 @@ function send(path, options) {
   }
 }
 
-export const countVisit = () => send('/kanagram/', { event: false, referrer: document.referrer })
+export const countVisit = () => send('/', { event: false, referrer: document.referrer })
 
 /** `name` is 'played', 'finished' or 'shared'. */
 export const countEvent = (name) => send(name, { event: true })
