@@ -3,7 +3,7 @@
 const ENDPOINT = 'https://a55ane100.goatcounter.com/count'
 
 // Only the official site counts, so local runs and forks never add to its numbers.
-const OFFICIAL_HOST = 'play.kanagram.dev'
+const OFFICIAL_HOST = 'playkanagram.pages.dev'
 
 /** Players whose browser asks not to be tracked are left out, and so are bots. */
 export function shouldCount(nav, host) {
