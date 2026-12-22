@@ -78,6 +78,9 @@ export default function App() {
         Words from <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a>, property of the{' '}
         <a href="https://www.edrdg.org/">Electronic Dictionary Research and Development Group</a>,
         used under the Group’s <a href="https://www.edrdg.org/edrdg/licence.html">licence</a>.
+        <br />
+        Visits are counted anonymously with{' '}
+        <a href="https://www.goatcounter.com/">GoatCounter</a>, without cookies.
       </footer>
     </>
   )
