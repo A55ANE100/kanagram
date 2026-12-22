@@ -1,0 +1,221 @@
+import { useEffect, useMemo, useState } from 'react'
+import Stamps from './Stamps.jsx'
+import { checkGuess, countByLength, findWords, score } from './lib/game.js'
+import { loadProgress, saveProgress } from './lib/progress.js'
+import { share, shareText } from './lib/share.js'
+
+const SMALL = 'ぁぃぅぇぉっゃゅょゎ'
+
+const PROBLEMS = {
+  short: () => 'Words need at least 2 kana.',
+  repeat: (word) => `You already found ${word}.`,
+  unknown: (word) => `${word} isn’t in the word list.`,
+}
+
+function Word({ reading, word, bonus }) {
+  return (
+    <li>
+      <span className="reading" lang="ja">{reading}</span>
+      {bonus && <span className="bonus">bonus</span>}
+      {word.entries.map((entry, i) => (
+        <p key={i}>
+          {entry.kanji && <span lang="ja">{entry.kanji}</span>}
+          {entry.meaning}
+        </p>
+      ))}
+    </li>
+  )
+}
+
+function WordList({ title, list, words }) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <ul className="words">
+        {list.map((w) => (
+          <Word key={w} reading={w} word={words[w]} bonus={!words[w].easy} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default function Game({ day, tiles, words }) {
+  const answers = useMemo(() => findWords(tiles, words), [tiles.join(''), words])
+  const [{ found, done }, setProgress] = useState(() => loadProgress(day, answers))
+  const [order, setOrder] = useState(() => tiles.map((_, i) => i))
+  const [picked, setPicked] = useState([]) // tile indexes, in the order tapped
+  const [message, setMessage] = useState({ text: '' })
+  const [confirming, setConfirming] = useState(false)
+  const [shareNote, setShareNote] = useState('')
+
+  useEffect(() => saveProgress(day, { found, done }), [day, found, done])
+
+  const { basic, bonus, goal } = score(found, answers, words)
+  const guess = picked.map((i) => tiles[i]).join('')
+
+  const pick = (i) => !picked.includes(i) && setPicked([...picked, i])
+
+  function submit() {
+    if (done || !guess) return
+    const result = checkGuess(guess, words, found)
+    if (result !== 'ok') {
+      setMessage({ text: PROBLEMS[result](guess), bad: true })
+      return
+    }
+    const next = [guess, ...found]
+    setProgress({ found: next, done: next.length === answers.length })
+    setPicked([])
+    setShareNote('')
+    const isLastBasic = words[guess].easy && basic + 1 === goal
+    setMessage(
+      isLastBasic
+        ? { text: 'You found every basic word! Anything else is a bonus.', good: true }
+        : { text: `${guess}: ${words[guess].entries[0].meaning}`, good: true },
+    )
+  }
+
+  function shuffle() {
+    const next = [...order]
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[next[i], next[j]] = [next[j], next[i]]
+    }
+    setOrder(next)
+  }
+
+  async function onShare() {
+    const url = location.origin + location.pathname
+    const text = shareText(day + 1, { basic, bonus, goal }, url)
+    const result = await share(text)
+    setShareNote(
+      { copied: 'Copied. Paste it anywhere.', failed: 'Your browser blocked copying.' }[result] ?? '',
+    )
+  }
+
+  // Keyboard: 1-7 pick a tile, Backspace undoes, Enter checks.
+  useEffect(() => {
+    if (done) return
+    function onKey(event) {
+      if (document.querySelector('dialog[open]')) return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const button = event.target.closest?.('button, a')
+      if (event.key === 'Enter') {
+        if (button && button.getAttribute('aria-disabled') !== 'true') return
+        event.preventDefault()
+        submit()
+      } else if (event.key === 'Backspace') {
+        setPicked((p) => p.slice(0, -1))
+      } else if (/^[1-7]$/.test(event.key)) {
+        pick(order[event.key - 1])
+      }
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  })
+
+  const missed = answers.filter((w) => !found.includes(w))
+
+  return (
+    <>
+      <Stamps basic={basic} goal={goal} done={done} />
+      <ul className="lengths" aria-label="Words found, by length">
+        {countByLength(found, answers, words).map(({ length, count, total }) => (
+          <li key={length} className={count === total ? 'complete' : ''}>
+            {length} kana <strong>{count}/{total}</strong>
+          </li>
+        ))}
+        {bonus > 0 && (
+          <li>
+            bonus <strong>{bonus}</strong>
+          </li>
+        )}
+      </ul>
+
+      {done ? (
+        <div className="result">
+          <h2>{missed.length ? 'That’s it for today' : 'You found every word!'}</h2>
+          <p>A new puzzle arrives at midnight.</p>
+          <button className="primary" onClick={onShare}>Share result</button>
+          <p role="status">{shareNote}</p>
+        </div>
+      ) : (
+        <>
+          <div className="answer" role="group" aria-label="Your word" lang="ja">
+            {picked.length === 0 && (
+              <p lang="en">
+                <strong>Make a word with 2 or more tiles</strong>
+                You don’t need to use them all.
+              </p>
+            )}
+            {picked.map((i) => (
+              <button
+                key={i}
+                className="tile"
+                aria-label={`Remove ${tiles[i]}`}
+                onClick={() => setPicked(picked.filter((p) => p !== i))}
+              >
+                {tiles[i]}
+              </button>
+            ))}
+          </div>
+          <p className={`message ${message.bad ? 'bad' : ''} ${message.good ? 'good' : ''}`} role="status">
+            {message.text}
+          </p>
+          <div className="rack" role="group" aria-label="Tiles" lang="ja">
+            {order.map((i) => (
+              <button
+                key={i}
+                className="tile"
+                aria-disabled={picked.includes(i)}
+                aria-label={SMALL.includes(tiles[i]) ? `small ${tiles[i]}` : tiles[i]}
+                onClick={() => pick(i)}
+              >
+                {tiles[i]}
+                {SMALL.includes(tiles[i]) && <small lang="en">small</small>}
+              </button>
+            ))}
+          </div>
+          <div className="controls">
+            <button onClick={shuffle}>Shuffle</button>
+            <button onClick={() => setPicked([])} disabled={!guess}>Clear</button>
+            <button className="primary" onClick={submit} disabled={!guess}>Check word</button>
+          </div>
+        </>
+      )}
+
+      {found.length > 0 && (
+        <WordList title={`Found (${found.length})`} list={found} words={words} />
+      )}
+
+      {done && missed.length > 0 && (
+        <WordList title={`Missed (${missed.length})`} list={missed} words={words} />
+      )}
+
+      {!done && (
+        <div className="finish">
+          {confirming ? (
+            <>
+              <p>This ends today’s puzzle and shows every word you missed.</p>
+              <button onClick={() => setConfirming(false)}>Keep playing</button>
+              <button
+                className="primary"
+                onClick={() => {
+                  setPicked([])
+                  setProgress({ found, done: true })
+                  scrollTo({ top: 0 })
+                }}
+              >
+                Show answers
+              </button>
+            </>
+          ) : (
+            <button className="quiet" onClick={() => setConfirming(true)}>
+              Finish and see the answers
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+}

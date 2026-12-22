@@ -1,0 +1,101 @@
+/* Tiles are modelled on karuta cards: white faces with a deep green backing. */
+:root {
+  color-scheme: light;
+  --page: light-dark(#fafcfb, #14211c);
+  --card: light-dark(#fff, #22332c);
+  --ink: light-dark(#17251f, #edf3ef);
+  --soft: light-dark(#50645a, #a3b8ad);
+  --line: light-dark(#bccbc2, #3b5047);
+  --green: light-dark(#1d6b4c, #6cc49b);
+  --on-green: light-dark(#fff, #10201a);
+  --red: light-dark(#b3321f, #ff9d8a);
+  --kana: 'YuKyokasho', 'UD Digi Kyokasho N-R', 'Klee One', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  font: 1rem/1.5 system-ui, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  background: var(--page);
+  color: var(--ink);
+}
+[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { max-width: 34rem; min-height: 100dvh; margin: auto; padding: 1rem; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+header { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: center; margin-bottom: 1.5rem; }
+h1 { display: flex; align-items: center; gap: 0.375rem; margin-right: auto; font-size: 1.375rem; letter-spacing: -0.02em; }
+.icon { width: 2.75rem; padding: 0.625rem; }
+.icon svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+header button:last-of-type { padding-inline: 0.75rem; }
+h2 { font-size: 1.125rem; }
+header p { width: 100%; margin-top: 0.5rem; font-size: 1.125rem; font-weight: 600; }
+header strong { padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--green); color: var(--on-green); }
+header span { margin-left: 0.625rem; }
+footer { margin-top: 3rem; font-size: 0.8125rem; color: var(--soft); }
+a { color: inherit; }
+.loading { padding: 4rem 0; text-align: center; color: var(--soft); }
+
+.next { font-size: 1.125rem; }
+.next strong { font-size: 1.5rem; }
+.stamps { list-style: none; padding: 0; margin-top: 0.75rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; text-align: center; }
+.stamp { display: grid; place-content: center; width: min(100%, 4rem); aspect-ratio: 1; margin: 0 auto 0.25rem; border: 2px dashed var(--line); border-radius: 50%; font-size: 1.25rem; font-weight: 600; color: var(--soft); }
+.stamps small { font-size: 0.75rem; color: var(--soft); }
+.earned .stamp { border: 3px double var(--red); font: 700 0.875rem/1.15 var(--kana); color: var(--red); white-space: pre; rotate: -8deg; }
+.earned:nth-child(even) .stamp { rotate: 6deg; }
+.earned small { color: var(--red); font-weight: 600; }
+.new .stamp { animation: stamp 0.35s ease-out; }
+@keyframes stamp { from { scale: 1.8; opacity: 0; } 70% { scale: 0.92; opacity: 1; } }
+.lengths { list-style: none; padding: 0; margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.875rem; color: var(--soft); }
+.lengths strong { font-size: inherit; color: var(--ink); }
+.lengths .complete, .lengths .complete strong { color: var(--green); }
+
+button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.primary { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.quiet { background: none; border-color: transparent; color: var(--soft); text-decoration: underline; text-underline-offset: 0.2em; }
+
+main { --gap: clamp(0.25rem, 1.5vw, 0.5rem); --tile: calc((min(100vw, 34rem) - 2rem - 6 * var(--gap)) / 7); }
+.rack { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--gap); }
+/* One open space, not a row of blanks: blanks look like a word length to fill. */
+.answer { display: flex; justify-content: center; align-items: center; gap: var(--gap); min-height: calc(var(--tile) * 4 / 3); margin-top: 1.5rem; }
+.answer .tile { width: var(--tile); }
+.answer p { text-align: center; color: var(--soft); }
+.answer strong { display: block; font-size: 1.125rem; color: var(--ink); }
+.tile { position: relative; aspect-ratio: 3 / 4; min-height: 0; padding: 0; border: 2px solid var(--green); border-bottom-width: 5px; border-radius: 0.375rem; font: 500 clamp(1.5rem, 7vw, 2.25rem)/1 var(--kana); }
+.tile:active { translate: 0 2px; }
+.tile[aria-disabled='true'] { opacity: 0.2; cursor: default; }
+.tile small { position: absolute; inset: auto 0 0.2rem; font: 0.6875rem/1 system-ui, sans-serif; color: var(--soft); }
+
+.message { min-height: 3rem; margin: 0.75rem 0; display: grid; place-items: center; text-align: center; color: var(--soft); }
+.good { color: var(--green); font-weight: 600; }
+.bad { color: var(--red); font-weight: 600; }
+
+.controls { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 0.5rem; margin-top: 1rem; }
+.result { margin-top: 2rem; padding: 1.5rem 1rem; text-align: center; background: var(--card); border-radius: 0.75rem; }
+.result button { margin: 1rem 0 0.5rem; }
+.finish { margin-top: 2rem; text-align: center; }
+.finish p { margin-bottom: 0.75rem; }
+.finish button + button { margin-left: 0.5rem; }
+
+dialog { width: min(calc(100vw - 2rem), 26rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 0.75rem; background: var(--page); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.how { --gap: 0.25rem; padding: 1.25rem; }
+.how h2 { font-size: 1.375rem; margin-bottom: 0.25rem; }
+.how h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+.how .tile { display: grid; place-items: center; background: var(--card); font-size: 1.5rem; }
+.how .rack .tile:not(.chosen) { opacity: 0.35; }
+.example { display: flex; align-items: center; gap: var(--gap); }
+.example .tile { width: 2.75rem; }
+.example p { margin-left: 0.75rem; font-size: 1.125rem; font-weight: 600; color: var(--green); }
+.how ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--soft); }
+.how li span { font: 500 1.25rem/1.4 var(--kana); color: var(--ink); }
+.how ul + p { margin-top: 1.25rem; }
+.how .primary { width: 100%; margin-top: 1rem; }
+
+section { margin-top: 2rem; }
+.words { list-style: none; padding: 0; }
+.words li { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.words p { color: var(--soft); overflow-wrap: anywhere; }
+.words p span { margin-right: 0.5rem; color: var(--ink); }
+.reading { font: 500 1.375rem/1.4 var(--kana); }
+.bonus { margin-left: 0.5rem; font-size: 0.8125rem; color: var(--green); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
