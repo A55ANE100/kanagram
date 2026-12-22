@@ -231,21 +231,21 @@ export default function Game({ day, tiles, words, onPlayed }) {
             </div>
           </>
         )}
+
+        {done && missed.length > 0 && (
+          <WordList title={`Words you missed (${missed.length})`} list={missed} words={words} />
+        )}
       </div>
 
       <div className="lists">
         {found.length === 0 && (
           <section className="empty">
             <h2>Your words</h2>
-            <p>Words you find show up here with their meanings.</p>
+            <p>{done ? 'You didn’t find any this time.' : 'Words you find show up here with their meanings.'}</p>
           </section>
         )}
         {found.length > 0 && (
           <WordList title={`Found (${found.length})`} list={found} words={words} />
-        )}
-
-        {done && missed.length > 0 && (
-          <WordList title={`Missed (${missed.length})`} list={missed} words={words} />
         )}
       </div>
 
