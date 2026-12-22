@@ -254,6 +254,29 @@ export default function Game({ day, tiles, words, onPlayed }) {
                 Get a hint ({HINT_LIMIT - hints.length} left)
               </button>
             )}
+            <div className="finish">
+              {confirming ? (
+                <>
+                  <p>This ends today’s puzzle and shows every word you missed.</p>
+                  <button onClick={() => setConfirming(false)}>Keep playing</button>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setPicked([])
+                      setProgress({ found, hints, done: true })
+                      countEvent('finished')
+                      scrollTo({ top: 0 })
+                    }}
+                  >
+                    Show answers
+                  </button>
+                </>
+              ) : (
+                <button className="stop" onClick={() => setConfirming(true)}>
+                  Finish and see the answers
+                </button>
+              )}
+            </div>
           </>
         )}
 
@@ -273,32 +296,6 @@ export default function Game({ day, tiles, words, onPlayed }) {
           <WordList title={`Found (${found.length})`} list={found} words={words} />
         )}
       </div>
-
-      {!done && (
-        <div className="finish">
-          {confirming ? (
-            <>
-              <p>This ends today’s puzzle and shows every word you missed.</p>
-              <button onClick={() => setConfirming(false)}>Keep playing</button>
-              <button
-                className="primary"
-                onClick={() => {
-                  setPicked([])
-                  setProgress({ found, hints, done: true })
-                  countEvent('finished')
-                  scrollTo({ top: 0 })
-                }}
-              >
-                Show answers
-              </button>
-            </>
-          ) : (
-            <button className="quiet" onClick={() => setConfirming(true)}>
-              Finish and see the answers
-            </button>
-          )}
-        </div>
-      )}
     </>
   )
 }
