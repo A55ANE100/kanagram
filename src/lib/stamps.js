@@ -7,6 +7,9 @@ const LEVELS = [
   { kana: 'かんぺき', meaning: 'perfect', share: 1 },
 ]
 
+/** What the calendar keeps for a day when every word was found, bonus words included. */
+export const GOLD = 6
+
 /** The day's stamps, with how many basic words each needs. */
 export function stampsFor(basic, goal) {
   return LEVELS.map(({ kana, meaning, share }) => {

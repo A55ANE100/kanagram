@@ -1,12 +1,14 @@
-// Which days were played, and how many stamps each earned: { [puzzle day]: stamps }.
+// Which days were played, and how many stamps each earned: { [puzzle day]: stamps },
+// from 0 to 5, or GOLD when every word was found.
 // Like progress, this lives only in the player's own browser.
 import { dateOfPuzzle, puzzleNumber } from './game.js'
 import { KEY as PROGRESS_KEY } from './progress.js'
+import { GOLD } from './stamps.js'
 
 const KEY = 'kanagram:history'
 
 const isDay = ([day, stamps]) =>
-  /^-?\d+$/.test(day) && Number.isInteger(stamps) && stamps >= 0 && stamps <= 5
+  /^-?\d+$/.test(day) && Number.isInteger(stamps) && stamps >= 0 && stamps <= GOLD
 
 export function loadHistory(storage = globalThis.localStorage) {
   try {

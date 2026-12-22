@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import Petals from './Petals.jsx'
 import Stamps from './Stamps.jsx'
 import { checkGuess, countByLength, findWords, score } from './lib/game.js'
 import { loadProgress, saveProgress } from './lib/progress.js'
 import { share, shareText } from './lib/share.js'
-import { stampsFor } from './lib/stamps.js'
+import { GOLD, stampsFor } from './lib/stamps.js'
 import { countEvent } from './lib/stats.js'
 
 const SMALL = 'ぁぃぅぇぉっゃゅょゎ'
@@ -50,15 +51,24 @@ export default function Game({ day, tiles, words, onPlayed }) {
   const [message, setMessage] = useState({ text: '' })
   const [confirming, setConfirming] = useState(false)
   const [shareNote, setShareNote] = useState('')
+  const [celebration, setCelebration] = useState(null) // 'perfect' or 'complete', for a few seconds
 
   useEffect(() => saveProgress(day, { found, done }), [day, found, done])
 
   const { basic, bonus, goal } = score(found, answers, words)
-  const stamps = stampsFor(basic, goal).filter((s) => s.earned).length
+  const complete = found.length === answers.length
+  const perfect = basic === goal
+  const stamps = complete ? GOLD : stampsFor(basic, goal).filter((s) => s.earned).length
   const played = found.length > 0
   useEffect(() => {
     if (played) onPlayed(stamps)
   }, [played, stamps, onPlayed])
+
+  useEffect(() => {
+    if (!celebration) return
+    const timer = setTimeout(() => setCelebration(null), 5000)
+    return () => clearTimeout(timer)
+  }, [celebration])
 
   const guess = picked.map((i) => tiles[i]).join('')
 
@@ -78,12 +88,14 @@ export default function Game({ day, tiles, words, onPlayed }) {
     if (finished) countEvent('finished')
     setPicked([])
     setShareNote('')
-    const isLastBasic = words[guess].easy && basic + 1 === goal
-    setMessage(
-      isLastBasic
-        ? { text: 'You found every basic word! Anything else is a bonus.', good: true }
-        : { text: `${guess}: ${words[guess].entries[0].meaning}`, good: true },
-    )
+    setMessage({ text: `${guess}: ${words[guess].entries[0].meaning}`, good: true })
+
+    const lastBasic = words[guess].easy && basic + 1 === goal
+    if (lastBasic || finished) {
+      setCelebration(finished ? 'complete' : 'perfect')
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+      scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+    }
   }
 
   function shuffle() {
@@ -97,7 +109,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
 
   async function onShare() {
     const url = location.origin + location.pathname
-    const text = shareText(day + 1, { basic, bonus, goal }, url)
+    const text = shareText(day + 1, { basic, bonus, goal, complete }, url)
     const result = await share(text)
     if (result === 'shared' || result === 'copied') countEvent('shared')
     setShareNote(
@@ -127,10 +139,17 @@ export default function Game({ day, tiles, words, onPlayed }) {
   })
 
   const missed = answers.filter((w) => !found.includes(w))
+  const shareButton = (
+    <>
+      <button className="primary" onClick={onShare}>Share result</button>
+      <p role="status">{shareNote}</p>
+    </>
+  )
 
   return (
     <>
-      <Stamps basic={basic} goal={goal} done={done} />
+      {celebration && <Petals key={celebration} count={celebration === 'complete' ? 90 : 40} />}
+      <Stamps basic={basic} goal={goal} done={done} celebrating={celebration !== null} />
       <ul className="lengths" aria-label="Words found, by length">
         {countByLength(found, answers, words).map(({ length, count, total }) => (
           <li key={length} className={count === total ? 'complete' : ''}>
@@ -146,13 +165,29 @@ export default function Game({ day, tiles, words, onPlayed }) {
 
       {done ? (
         <div className="result">
-          <h2>{missed.length ? 'That’s it for today' : 'You found every word!'}</h2>
+          {complete && (
+            <p className={`gold-stamp ${celebration ? 'new' : ''}`}>
+              <span className="stamp" lang="ja">満点</span>
+              <small>full marks</small>
+            </p>
+          )}
+          <h2>{complete ? 'You found every word!' : 'That’s it for today'}</h2>
           <p>A new puzzle arrives at midnight.</p>
-          <button className="primary" onClick={onShare}>Share result</button>
-          <p role="status">{shareNote}</p>
+          {shareButton}
         </div>
       ) : (
         <>
+          {perfect && (
+            <div className="result">
+              <h2>You found every basic word!</h2>
+              <p>
+                {missed.length === 1
+                  ? 'There’s 1 bonus word left. Find it for a gold stamp.'
+                  : `There are ${missed.length} bonus words left. Find them all for a gold stamp.`}
+              </p>
+              {shareButton}
+            </div>
+          )}
           <div className="answer" role="group" aria-label="Your word" lang="ja">
             {picked.length === 0 && (
               <p lang="en">
