@@ -5,18 +5,19 @@ export function loadProgress(day, answers, storage = globalThis.localStorage) {
   try {
     const saved = JSON.parse(storage.getItem(KEY))
     if (saved?.day === day && Array.isArray(saved.found)) {
-      const found = [...new Set(saved.found)].filter((w) => answers.includes(w))
-      return { found, done: saved.done === true }
+      const known = (list) => [...new Set(list)].filter((w) => answers.includes(w))
+      const hints = Array.isArray(saved.hints) ? known(saved.hints) : []
+      return { found: known(saved.found), hints, done: saved.done === true }
     }
   } catch {
     // Storage blocked or data broken: start the day fresh.
   }
-  return { found: [], done: false }
+  return { found: [], hints: [], done: false }
 }
 
-export function saveProgress(day, { found, done }, storage = globalThis.localStorage) {
+export function saveProgress(day, { found, hints, done }, storage = globalThis.localStorage) {
   try {
-    storage.setItem(KEY, JSON.stringify({ day, found, done }))
+    storage.setItem(KEY, JSON.stringify({ day, found, hints, done }))
   } catch {
     // The game still works, it just won't be remembered.
   }

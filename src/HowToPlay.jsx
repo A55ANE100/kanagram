@@ -41,7 +41,7 @@ export default function HowToPlay({ onClose }) {
         ))}
       </ul>
 
-      <p>You get new tiles every day.</p>
+      <p>Stuck? You can get three hints a day. New tiles arrive every day.</p>
     </Modal>
   )
 }

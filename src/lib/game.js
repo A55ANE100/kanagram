@@ -67,3 +67,12 @@ export function score(found, answers, words) {
     goal: answers.filter((w) => words[w].easy).length,
   }
 }
+
+export const HINT_LIMIT = 3
+
+/** The word to hint at next: basic before bonus, then the shortest. Undefined if none is left. */
+export function nextHint(answers, words, found, hints) {
+  const left = answers.filter((w) => !found.includes(w) && !hints.includes(w))
+  const basic = left.filter((w) => words[w].easy)
+  return (basic.length > 0 ? basic : left).sort((a, b) => a.length - b.length)[0]
+}
