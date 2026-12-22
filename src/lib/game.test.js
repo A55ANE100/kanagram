@@ -83,6 +83,10 @@ describe('playing', () => {
     const text = shareText(3, { basic: 5, bonus: 2, goal: 20 }, 'https://example.com/')
     expect(text).toBe('Kanagram #3\n💮💮⬜⬜⬜\n5/20 words + 2 bonus\nhttps://example.com/')
   })
+  it('adds a trophy when every word was found', () => {
+    const text = shareText(3, { basic: 20, bonus: 4, goal: 20, complete: true }, '')
+    expect(text).toContain('💮💮💮💮💮🏆')
+  })
   it('gives the last stamp only for finding every basic word', () => {
     expect(stampsFor(29, 30).map((s) => s.earned)).toEqual([true, true, true, true, false])
     expect(stampsFor(30, 30).every((s) => s.earned)).toBe(true)

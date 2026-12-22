@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stampsFor } from './lib/stamps.js'
 
-export default function Stamps({ basic, goal, done }) {
+export default function Stamps({ basic, goal, done, celebrating }) {
   const stamps = stampsFor(basic, goal)
   const earned = stamps.filter((s) => s.earned).length
   // Stamps from an earlier visit are already on the card; only new ones land.
@@ -27,7 +27,7 @@ export default function Stamps({ basic, goal, done }) {
           )}
         </p>
       )}
-      <ol className="stamps">
+      <ol className={`stamps ${celebrating ? 'bouncing' : ''}`}>
         {stamps.map((stamp, i) => (
           <li key={stamp.kana} className={stamp.earned ? `earned ${i >= before ? 'new' : ''}` : ''}>
             <span className="stamp" lang={stamp.earned ? 'ja' : undefined}>
