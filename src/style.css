@@ -18,7 +18,8 @@
 }
 [data-theme='dark'] { color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
-body { max-width: 34rem; min-height: 100dvh; margin: auto; padding: 1rem; display: flex; flex-direction: column; }
+/* The footer sits at the bottom of the window, even when the page is short. */
+#root { max-width: 34rem; min-height: 100dvh; margin: auto; padding: 1rem; display: flex; flex-direction: column; }
 main { flex: 1; }
 
 header { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1.5rem; }
@@ -140,15 +141,15 @@ section { margin-top: 2rem; }
 
 /* Laptops: the calendar on the left, the puzzle in the middle, found words on the right. */
 @media (min-width: 72rem) {
-  body { max-width: 78rem; padding: 1.5rem 2rem; }
+  #root { max-width: 88rem; padding: 1.5rem 2rem; }
   header { margin-bottom: 2rem; }
   h1 { order: -2; margin-right: 0.75rem; }
   header p { order: -1; }
   header .calendar { display: none; }
-  main { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 32rem) minmax(0, 1fr); gap: 0 2rem; align-items: start; }
+  main { display: grid; grid-template: auto 1fr / minmax(0, 20rem) 32rem minmax(0, 20rem); justify-content: space-between; gap: 0 4vw; align-items: start; }
   .side { grid-area: 1 / 1 / 3 / 2; display: block; }
   .board, .loading { grid-area: 1 / 2; }
-  .lists { grid-area: 1 / 3 / 3 / 4; max-height: calc(100dvh - 8rem); overflow-y: auto; }
+  .lists { grid-area: 1 / 3 / 3 / 4; max-height: calc(100dvh - 12rem); overflow-y: auto; }
   .finish { grid-area: 2 / 2; }
   .empty { display: block; }
   .side, .lists { position: sticky; top: 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
@@ -157,7 +158,7 @@ section { margin-top: 2rem; }
   .days span { font-size: 0.875rem; }
   .lists section:first-child { margin-top: 0; }
   .empty p { margin-top: 0.5rem; color: var(--soft); }
-  footer { text-align: center; }
+  footer { margin-top: 1.5rem; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .petals { display: none; } }
