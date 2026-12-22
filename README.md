@@ -69,7 +69,7 @@ npm run dev
 There is no server. Everything is worked out ahead of time and served as static files.
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[JMdict dictionary] -->|build_words.py| B[words.json]
   B -->|build_puzzles.js| C[puzzles.json]
   B --> D[React app]
