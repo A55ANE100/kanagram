@@ -147,6 +147,20 @@ body::after { bottom: 0; left: 0; rotate: 180deg; }
 /* Phones and narrow windows: one column, with the calendar behind its button. */
 .side, .empty { display: none; }
 
+/* Phones: room for the longest dates and streaks beside each other. */
+@media (max-width: 25.9rem) {
+  header p { font-size: 0.9375rem; }
+  header button.calendar { font-size: 0.875rem; }
+}
+
+/* Narrow phones: a smaller header, so its buttons stay on one line. */
+@media (max-width: 23.4rem) {
+  header { gap: 0.375rem; }
+  h1 { gap: 0.25rem; font-size: 1.1875rem; }
+  h1 img { width: 2.5rem; height: auto; }
+  header button:not(.icon) { padding-inline: 0.5rem; font-size: 0.875rem; }
+}
+
 /* Laptops: the calendar on the left, the puzzle in the middle, found words on the right. */
 @media (min-width: 72rem) {
   #root { max-width: 88rem; padding: 1.5rem 2rem; }

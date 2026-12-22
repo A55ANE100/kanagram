@@ -14,7 +14,7 @@
 
 Free, in your browser, with no sign-up.
 
-<img src="docs/demo.gif" width="300" alt="Tapping tiles to spell あう, しごと and よく, which earns the first stamp">
+<img src="docs/demo.gif" width="820" alt="Spelling あう, よく and しごと on a laptop, which earns the first stamp. A calendar is on the left and the words found so far are on the right.">
 
 </div>
 
@@ -32,8 +32,8 @@ Most tools for learning Japanese vocabulary are flashcards. Kanagram is a word g
 - 🔒 **Private**: no account, no cookies and no ads. Your progress stays in your browser
 
 <div align="center">
-<img src="docs/light.png" width="300" alt="Kanagram in light mode">
-<img src="docs/dark.png" width="300" alt="Kanagram in dark mode">
+<img src="docs/laptop.png" width="600" alt="Kanagram in dark mode on a laptop">
+<img src="docs/phone.png" width="176" alt="Kanagram in light mode on a phone">
 </div>
 
 ## How to play
