@@ -29,7 +29,7 @@ Most tools for learning Japanese vocabulary are flashcards. Kanagram is a word g
 - 📅 **A calendar** that marks the days you played and your current streak
 - 📣 **Share your result** without giving away any answers
 - 🌗 **Light and dark mode**, on phones and computers
-- 🔒 **Private**: progress stays in your browser, with no account or tracking
+- 🔒 **Private**: no account, no cookies and no ads. Your progress stays in your browser
 
 <div align="center">
 <img src="docs/light.png" width="300" alt="Kanagram in light mode">
@@ -81,6 +81,7 @@ flowchart TD
 - **Words:** [`build_words.py`](scripts/build_words.py) keeps the words JMdict marks as common, written in hiragana and 2 to 7 kana long. It leaves out rude, archaic and obsolete senses.
 - **Puzzles:** [`build_puzzles.js`](scripts/build_puzzles.js) picks 365 sets of tiles, each with at least 10 basic words. The date decides which one you get.
 - **Rules:** [`src/lib`](src/lib) holds the game logic, separate from the screen and covered by tests.
+- **Player counts:** the site counts visits, and how many puzzles are started, finished and shared, using [GoatCounter](https://www.goatcounter.com/). It uses no cookies and never sends your words or progress. Browsers that ask not to be tracked aren't counted, and neither are copies of this project. See [`stats.js`](src/lib/stats.js).
 - **Deployment:** every push to `main` is tested, and goes live only if the tests pass.
 
 <details>

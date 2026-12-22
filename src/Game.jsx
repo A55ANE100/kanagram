@@ -4,6 +4,7 @@ import { checkGuess, countByLength, findWords, score } from './lib/game.js'
 import { loadProgress, saveProgress } from './lib/progress.js'
 import { share, shareText } from './lib/share.js'
 import { stampsFor } from './lib/stamps.js'
+import { countEvent } from './lib/stats.js'
 
 const SMALL = 'ぁぃぅぇぉっゃゅょゎ'
 
@@ -71,7 +72,10 @@ export default function Game({ day, tiles, words, onPlayed }) {
       return
     }
     const next = [guess, ...found]
-    setProgress({ found: next, done: next.length === answers.length })
+    const finished = next.length === answers.length
+    setProgress({ found: next, done: finished })
+    if (next.length === 1) countEvent('played')
+    if (finished) countEvent('finished')
     setPicked([])
     setShareNote('')
     const isLastBasic = words[guess].easy && basic + 1 === goal
@@ -95,6 +99,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
     const url = location.origin + location.pathname
     const text = shareText(day + 1, { basic, bonus, goal }, url)
     const result = await share(text)
+    if (result === 'shared' || result === 'copied') countEvent('shared')
     setShareNote(
       { copied: 'Copied. Paste it anywhere.', failed: 'Your browser blocked copying.' }[result] ?? '',
     )
@@ -210,6 +215,7 @@ export default function Game({ day, tiles, words, onPlayed }) {
                 onClick={() => {
                   setPicked([])
                   setProgress({ found, done: true })
+                  countEvent('finished')
                   scrollTo({ top: 0 })
                 }}
               >
