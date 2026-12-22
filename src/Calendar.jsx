@@ -22,13 +22,14 @@ function describe(cell, today, stamps) {
   return parts.join(', ')
 }
 
-export default function Calendar({ history, today, now, onClose }) {
+/** The month view, used in the pop-up and beside the puzzle on wide screens. */
+export function CalendarView({ history, today, now }) {
   const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1)
   const [month, setMonth] = useState(thisMonth)
   const run = streak(history, today)
 
   return (
-    <Modal title="Your calendar" closeLabel="Back to the puzzle" onClose={onClose}>
+    <>
       <p className="stats">
         <span><strong>{run}</strong> {run === 1 ? 'day' : 'days'} in a row</span>
         <span><strong>{Object.keys(history).length}</strong> played in all</span>
@@ -76,12 +77,20 @@ export default function Calendar({ history, today, now, onClose }) {
           )
         })}
       </ol>
-      <p className="key">
-        <span className="played" aria-hidden="true" /> Played
-        <span className="played perfect" aria-hidden="true" /> 5 stamps
-        <span className="played gold" aria-hidden="true" /> Every word
-      </p>
+      <ul className="key">
+        <li><span className="played" aria-hidden="true" /> Played</li>
+        <li><span className="played perfect" aria-hidden="true" /> 5 stamps</li>
+        <li><span className="played gold" aria-hidden="true" /> Every word</li>
+      </ul>
       <p className="note">Find at least one word to mark the day. Saved only in this browser.</p>
+    </>
+  )
+}
+
+export default function Calendar({ onClose, ...view }) {
+  return (
+    <Modal title="Your calendar" closeLabel="Back to the puzzle" onClose={onClose}>
+      <CalendarView {...view} />
     </Modal>
   )
 }

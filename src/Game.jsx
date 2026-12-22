@@ -149,95 +149,105 @@ export default function Game({ day, tiles, words, onPlayed }) {
   return (
     <>
       {celebration && <Petals key={celebration} count={celebration === 'complete' ? 90 : 40} />}
-      <Stamps basic={basic} goal={goal} done={done} celebrating={celebration !== null} />
-      <ul className="lengths" aria-label="Words found, by length">
-        {countByLength(found, answers, words).map(({ length, count, total }) => (
-          <li key={length} className={count === total ? 'complete' : ''}>
-            {length} kana <strong>{count}/{total}</strong>
-          </li>
-        ))}
-        {bonus > 0 && (
-          <li>
-            bonus <strong>{bonus}</strong>
-          </li>
-        )}
-      </ul>
+      <div className="board">
+        <Stamps basic={basic} goal={goal} done={done} celebrating={celebration !== null} />
+        <ul className="lengths" aria-label="Words found, by length">
+          {countByLength(found, answers, words).map(({ length, count, total }) => (
+            <li key={length} className={count === total ? 'complete' : ''}>
+              {length} kana <strong>{count}/{total}</strong>
+            </li>
+          ))}
+          {bonus > 0 && (
+            <li>
+              bonus <strong>{bonus}</strong>
+            </li>
+          )}
+        </ul>
 
-      {done ? (
-        <div className="result">
-          {complete && (
-            <p className={`gold-stamp ${celebration ? 'new' : ''}`}>
-              <span className="stamp" lang="ja">満点</span>
-              <small>full marks</small>
-            </p>
-          )}
-          <h2>{complete ? 'You found every word!' : 'That’s it for today'}</h2>
-          <p>A new puzzle arrives at midnight.</p>
-          {shareButton}
-        </div>
-      ) : (
-        <>
-          {perfect && (
-            <div className="result">
-              <h2>You found every basic word!</h2>
-              <p>
-                {missed.length === 1
-                  ? 'There’s 1 bonus word left. Find it for a gold stamp.'
-                  : `There are ${missed.length} bonus words left. Find them all for a gold stamp.`}
-              </p>
-              {shareButton}
-            </div>
-          )}
-          <div className="answer" role="group" aria-label="Your word" lang="ja">
-            {picked.length === 0 && (
-              <p lang="en">
-                <strong>Make a word with 2 or more tiles</strong>
-                You don’t need to use them all.
+        {done ? (
+          <div className="result">
+            {complete && (
+              <p className={`gold-stamp ${celebration ? 'new' : ''}`}>
+                <span className="stamp" lang="ja">満点</span>
+                <small>full marks</small>
               </p>
             )}
-            {picked.map((i) => (
-              <button
-                key={i}
-                className="tile"
-                aria-label={`Remove ${tiles[i]}`}
-                onClick={() => setPicked(picked.filter((p) => p !== i))}
-              >
-                {tiles[i]}
-              </button>
-            ))}
+            <h2>{complete ? 'You found every word!' : 'That’s it for today'}</h2>
+            <p>A new puzzle arrives at midnight.</p>
+            {shareButton}
           </div>
-          <p className={`message ${message.bad ? 'bad' : ''} ${message.good ? 'good' : ''}`} role="status">
-            {message.text}
-          </p>
-          <div className="rack" role="group" aria-label="Tiles" lang="ja">
-            {order.map((i) => (
-              <button
-                key={i}
-                className="tile"
-                aria-disabled={picked.includes(i)}
-                aria-label={SMALL.includes(tiles[i]) ? `small ${tiles[i]}` : tiles[i]}
-                onClick={() => pick(i)}
-              >
-                {tiles[i]}
-                {SMALL.includes(tiles[i]) && <small lang="en">small</small>}
-              </button>
-            ))}
-          </div>
-          <div className="controls">
-            <button onClick={shuffle}>Shuffle</button>
-            <button onClick={() => setPicked([])} disabled={!guess}>Clear</button>
-            <button className="primary" onClick={submit} disabled={!guess}>Check word</button>
-          </div>
-        </>
-      )}
+        ) : (
+          <>
+            {perfect && (
+              <div className="result">
+                <h2>You found every basic word!</h2>
+                <p>
+                  {missed.length === 1
+                    ? 'There’s 1 bonus word left. Find it for a gold stamp.'
+                    : `There are ${missed.length} bonus words left. Find them all for a gold stamp.`}
+                </p>
+                {shareButton}
+              </div>
+            )}
+            <div className="answer" role="group" aria-label="Your word" lang="ja">
+              {picked.length === 0 && (
+                <p lang="en">
+                  <strong>Make a word with 2 or more tiles</strong>
+                  You don’t need to use them all.
+                </p>
+              )}
+              {picked.map((i) => (
+                <button
+                  key={i}
+                  className="tile"
+                  aria-label={`Remove ${tiles[i]}`}
+                  onClick={() => setPicked(picked.filter((p) => p !== i))}
+                >
+                  {tiles[i]}
+                </button>
+              ))}
+            </div>
+            <p className={`message ${message.bad ? 'bad' : ''} ${message.good ? 'good' : ''}`} role="status">
+              {message.text}
+            </p>
+            <div className="rack" role="group" aria-label="Tiles" lang="ja">
+              {order.map((i) => (
+                <button
+                  key={i}
+                  className="tile"
+                  aria-disabled={picked.includes(i)}
+                  aria-label={SMALL.includes(tiles[i]) ? `small ${tiles[i]}` : tiles[i]}
+                  onClick={() => pick(i)}
+                >
+                  {tiles[i]}
+                  {SMALL.includes(tiles[i]) && <small lang="en">small</small>}
+                </button>
+              ))}
+            </div>
+            <div className="controls">
+              <button onClick={shuffle}>Shuffle</button>
+              <button onClick={() => setPicked([])} disabled={!guess}>Clear</button>
+              <button className="primary" onClick={submit} disabled={!guess}>Check word</button>
+            </div>
+          </>
+        )}
+      </div>
 
-      {found.length > 0 && (
-        <WordList title={`Found (${found.length})`} list={found} words={words} />
-      )}
+      <div className="lists">
+        {found.length === 0 && (
+          <section className="empty">
+            <h2>Your words</h2>
+            <p>Words you find show up here with their meanings.</p>
+          </section>
+        )}
+        {found.length > 0 && (
+          <WordList title={`Found (${found.length})`} list={found} words={words} />
+        )}
 
-      {done && missed.length > 0 && (
-        <WordList title={`Missed (${missed.length})`} list={missed} words={words} />
-      )}
+        {done && missed.length > 0 && (
+          <WordList title={`Missed (${missed.length})`} list={missed} words={words} />
+        )}
+      </div>
 
       {!done && (
         <div className="finish">
