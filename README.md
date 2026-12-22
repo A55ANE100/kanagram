@@ -10,7 +10,7 @@
 [![Code licence: MIT](https://img.shields.io/badge/code-MIT-1d6b4c)](LICENSE)
 [![Word data: CC BY-SA 4.0](https://img.shields.io/badge/word_data-CC_BY--SA_4.0-1d6b4c)](#credits-and-licences)
 
-### [▶ Play today's puzzle](https://playkanagram.pages.dev/)
+### [▶ Play today's puzzle](https://play.kanagram.dev/)
 
 Free, in your browser, with no sign-up.
 
