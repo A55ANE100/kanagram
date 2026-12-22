@@ -1,6 +1,6 @@
 // Anonymous player counts, sent to GoatCounter (https://www.goatcounter.com).
 // No cookies or IDs, and no outside script: just one small request per event.
-const ENDPOINT = 'https://kanagram.goatcounter.com/count'
+const ENDPOINT = 'https://a55ane100.goatcounter.com/count'
 
 // Only the official site counts, so local runs and forks never add to its numbers.
 const OFFICIAL_HOST = 'a55ane100.github.io'
