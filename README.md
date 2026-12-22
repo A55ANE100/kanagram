@@ -102,6 +102,7 @@ Rebuilding the puzzles after a word list update changes the calendar, including 
 
 ## What's next
 
+- [ ] Timed mode: find all the words before the time runs out
 - [ ] Katakana words
 - [ ] Practice mode without the daily limit
 - [ ] Difficulty levels
