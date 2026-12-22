@@ -12,8 +12,16 @@ export function shouldCount(nav, host) {
   )
 }
 
+// What each count is called on the GoatCounter dashboard.
+const TITLES = {
+  '/': 'Opened the game',
+  played: 'Found a first word',
+  finished: 'Finished the puzzle',
+  shared: 'Shared the result',
+}
+
 export function countUrl(path, { event, referrer = '' }) {
-  const query = new URLSearchParams({ p: path, rnd: Math.random().toString(36).slice(2, 7) })
+  const query = new URLSearchParams({ p: path, t: TITLES[path], rnd: Math.random().toString(36).slice(2, 7) })
   if (event) query.set('e', 'true')
   if (referrer) query.set('r', referrer)
   return `${ENDPOINT}?${query}`
