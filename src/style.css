@@ -136,6 +136,14 @@ section { margin-top: 2rem; }
 .reading { font: 500 1.375rem/1.4 var(--kana); }
 .bonus { margin-left: 0.5rem; font-size: 0.8125rem; color: var(--green); }
 
+/* A cherry branch in the corners, only as wide as the space beside the puzzle.
+   scripts/draw_sakura.py draws it. */
+body::before, body::after { content: ''; position: fixed; z-index: -1; pointer-events: none; width: clamp(10rem, 50vw - 16rem, 46rem); aspect-ratio: 12 / 7; background: url('/sakura.svg') center / contain no-repeat; opacity: 0.6; }
+body::before { top: 0; right: 0; }
+body::after { bottom: 0; left: 0; rotate: 180deg; }
+[data-theme='dark'] body::before, [data-theme='dark'] body::after { opacity: 0.4; }
+@media (max-width: 63.99rem) { body::after { display: none; } }
+
 /* Phones and narrow windows: one column, with the calendar behind its button. */
 .side, .empty { display: none; }
 
